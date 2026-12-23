@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { supabase } from './supabase'
 
 const session = ref(null)
@@ -9,6 +9,11 @@ const authError = ref('')
 const loadingAuth = ref(false)
 
 const gastos = ref([])
+const totalGastos = computed(() => {
+  return gastos.value.reduce((total, gasto) => {
+    return total + Number(gasto.monto)
+  }, 0)
+})
 const descripcion = ref('')
 const monto = ref('')
 const categoria = ref('Comida')
@@ -121,11 +126,16 @@ onUnmounted(() => {
         <button type="submit">Agregar gasto</button>
       </form>
 
-      <ul>
-        <li v-for="gasto in gastos" :key="gasto.id">
-          <strong>{{ gasto.descripcion }}</strong> — ${{ gasto.monto }} ({{ gasto.categoria }})
-        </li>
-      </ul>
+      <div>
+        <h2>Total de gastos: ${{ totalGastos.toFixed(2) }}</h2>
+
+        <ul>
+          <li v-for="gasto in gastos" :key="gasto.id">
+            <strong>{{ gasto.descripcion }}</strong>
+            — ${{ gasto.monto }} ({{ gasto.categoria }})
+          </li>
+        </ul>
+      </div>
     </section>
   </main>
 </template>
